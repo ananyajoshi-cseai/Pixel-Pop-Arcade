@@ -17,7 +17,8 @@ from games import (
 
 def clear_screen():
     # Clears the console screen for a cleaner look!
-    os.system('cls' if os.name == 'nt' else 'clear')
+    if sys.stdin.isatty() and sys.stdout.isatty():
+        os.system('cls' if os.name == 'nt' else 'clear')
     
 # Printing menu
 def main_menu():
@@ -73,6 +74,8 @@ def main_menu():
             # Pause for a while after game finishes before showing menu again for clarity
             input("\nPress Enter to return to the main menu...")
 
+        except EOFError:
+            raise
         except AttributeError:
             print(f"\n[Error] The file for choice {choice} is missing a 'play()' function.")
             print("Did you remember to edit the game file to include 'def play():'?")
@@ -82,4 +85,7 @@ def main_menu():
             input("Press Enter to continue...")
 
 if __name__ == "__main__":
-    main_menu()
+    try:
+        main_menu()
+    except (EOFError, KeyboardInterrupt):
+        print("\nThanks for playing! Goodbye.")
